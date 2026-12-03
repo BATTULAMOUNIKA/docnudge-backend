@@ -618,6 +618,17 @@ def seed_admin():
             print("Admin password reset from environment.")
         else:
             print("Admin already exists.")
+
+        # A fresh Railway database needs one clinic so the dashboard can resolve its workspace.
+        if not db.query(Clinic).first():
+            clinic = Clinic(
+                name=os.getenv("DEFAULT_CLINIC_NAME", "DocNudge Clinic").strip() or "DocNudge Clinic",
+                doctor_name=os.getenv("DEFAULT_DOCTOR_NAME", "Admin").strip() or "Admin",
+                designation=os.getenv("DEFAULT_DOCTOR_DESIGNATION", "Doctor").strip() or "Doctor",
+            )
+            db.add(clinic)
+            db.commit()
+            print("Default clinic created.")
     except Exception as e:
         print(f"Seed error: {e}")
     finally:
